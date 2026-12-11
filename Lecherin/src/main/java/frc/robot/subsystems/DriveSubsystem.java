@@ -53,4 +53,11 @@ public class DriveSubsystem extends SubsystemBase{
 
     }
 
+    // igual que arriba pero sin elevar al cuadrado: 0.4 es 40% de verdad (se usa en autonomo)
+    public void arcadeDriveDirecto(double avanzar, double girar){
+
+        differentialdrive.arcadeDrive(avanzar, girar, false);
+
+    }
+
 }

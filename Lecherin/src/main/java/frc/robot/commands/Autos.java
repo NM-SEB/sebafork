@@ -4,14 +4,17 @@
 
 package frc.robot.commands;
 
-import frc.robot.subsystems.ExampleSubsystem;
+import frc.robot.Constants.DriveConstants;
+import frc.robot.subsystems.DriveSubsystem;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 
 public final class Autos {
-  /** Example static factory for an autonomous command. */
-  public static Command exampleAuto(ExampleSubsystem subsystem) {
-    return Commands.sequence(subsystem.exampleMethodCommand(), new ExampleCommand(subsystem));
+  /** Autonomo simple: avanza derecho un rato y se detiene. */
+  public static Command avanzarAuto(DriveSubsystem drive) {
+    return drive.run(() -> drive.arcadeDriveDirecto(DriveConstants.kAutoSpeed, 0))
+        .withTimeout(DriveConstants.kAutoSeconds)
+        .andThen(drive.runOnce(() -> drive.arcadeDriveDirecto(0, 0)))
+        .withName("AvanzarAuto");
   }
 
   private Autos() {
