@@ -4,11 +4,11 @@
 
 package frc.robot;
 
-import frc.robot.Constants.ElevatorConstants;
+import frc.robot.Constants.ArmConstants;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.commands.Autos;
 import frc.robot.subsystems.DriveSubsystem;
-import frc.robot.subsystems.ElevatorSubsystem;
+import frc.robot.subsystems.ArmSubsystem;
 import frc.robot.subsystems.GripperSubsystem;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -25,7 +25,7 @@ public class RobotContainer {
 
   //mecanismos
   private final GripperSubsystem m_GripperSubsystem = new GripperSubsystem();
-  private final ElevatorSubsystem m_ElevatorSubsystem = new ElevatorSubsystem();
+  private final ArmSubsystem m_ArmSubsystem = new ArmSubsystem();
 
   // control 1 (puerto 0): piloto del chasis
   private final CommandXboxController m_driverController =
@@ -50,20 +50,18 @@ public class RobotContainer {
     );
 
     // ===== CONTROL 2: MECANISMOS =====
-    // elevador manual con la cruceta (mientras se mantiene)
-    m_operatorController.povUp().whileTrue(m_ElevatorSubsystem.subirManualCommand());
-    m_operatorController.povDown().whileTrue(m_ElevatorSubsystem.bajarManualCommand());
+    // brazo: la cruceta sube o baja UN nivel por toque (abajo -> mitad -> arriba)
+    if (ArmConstants.kModoCalibracion) {
+      // solo para calibrar: stick izquierdo del control 2 mueve el brazo lento
+      m_ArmSubsystem.setDefaultCommand(m_ArmSubsystem.manualCommand(() -> -m_operatorController.getLeftY()));
+    } else {
+      m_operatorController.povUp().onTrue(m_ArmSubsystem.subirNivelCommand());
+      m_operatorController.povDown().onTrue(m_ArmSubsystem.bajarNivelCommand());
+    }
 
     // pinza: bumper derecho cierra (agarra), bumper izquierdo abre (suelta)
     m_operatorController.rightBumper().onTrue(m_GripperSubsystem.cerrarCommand());
     m_operatorController.leftBumper().onTrue(m_GripperSubsystem.abrirCommand());
-
-    // alturas fijas: solo cuando ya tengamos medidas (kUsarAlturas = true en Constants)
-    if (ElevatorConstants.kUsarAlturas) {
-      m_operatorController.a().onTrue(m_ElevatorSubsystem.irAAlturaCommand(ElevatorConstants.kAlturaPisoMeters));
-      m_operatorController.b().onTrue(m_ElevatorSubsystem.irAAlturaCommand(ElevatorConstants.kAlturaMediaMeters));
-      m_operatorController.y().onTrue(m_ElevatorSubsystem.irAAlturaCommand(ElevatorConstants.kAlturaAltaMeters));
-    }
   }
 
   /**
