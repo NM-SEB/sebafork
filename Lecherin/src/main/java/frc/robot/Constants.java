@@ -30,41 +30,49 @@ public final class Constants {
   }
 
   // ==== mecanismos ====
-  // elevador
-  public static class ElevatorConstants{
-    public static final int kElevatorId = 5;
+  // brazo (antes elevador): motor -> cadena -> brazo que gira
+  // Angulos en GRADOS. 0 grados = brazo ABAJO del todo (donde descansa al prender el robot).
+  public static class ArmConstants{
+    public static final int kArmId = 5;
 
-    // ==== PENDIENTE: medidas del elevador ====
-    // Cuantos metros sube el elevador por cada vuelta del motor.
-    // Se puede sacar con la telemetria "Elevador/calib/metrosPorVuelta" (ver ElevatorSubsystem).
-    // O calcularla: Math.PI * diametroDelTambor / reduccion
-    public static final double kGearRatio = 1.0;              // PENDIENTE: vueltas del motor por 1 vuelta del tambor
-    public static final double kDrumDiameterMeters = 0.05;    // PENDIENTE: diametro del tambor o pinon
-    public static final double kMetersPerMotorRev = Math.PI * kDrumDiameterMeters / kGearRatio;
+    // ==== PENDIENTE: reduccion total ====
+    // Vueltas del motor por 1 vuelta completa del brazo.
+    // = reduccion de la caja (ej. 25:1 -> 25) * (dientes catarina grande / dientes catarina chica)
+    // Mientras sea 1.0 el brazo casi no se mueve (los limites quedan muy cortos), asi que es seguro.
+    public static final double kGearRatio = 1.0;              // PENDIENTE
+    public static final double kGradosPorVueltaMotor = 360.0 / kGearRatio;
 
-    // Limites de altura. Solo se activan cuando kLimitesActivos = true
-    // (activalos SOLO despues de poner bien kMetersPerMotorRev).
-    public static final boolean kLimitesActivos = false;      // PENDIENTE
-    public static final double kMinHeightMeters = 0.0;        // PENDIENTE
-    public static final double kMaxHeightMeters = 0.5;        // PENDIENTE
-
-    // Control manual con la cruceta
-    public static final double kManualSpeed = 0.3;            // 30% para probar, se puede subir despues
     public static final boolean kInvertido = false;           // si al subir baja, cambiar a true
+    public static final int kCurrentLimitAmps = 30;           // bajo, para proteger cadena y engranes
 
-    // Potencia minima para que el elevador no se caiga solo (gravedad). Empezar en 0 e ir subiendo poco a poco.
-    public static final double kHoldOutput = 0.0;             // PENDIENTE
+    // ==== LIMITES (lo que evita que se barra la cadena) ====
+    // El SPARK MAX no deja que el brazo pase de aqui, aunque el codigo se lo pida.
+    // Ponerlos unos grados ANTES del tope fisico.
+    public static final double kMinGrados = 0.0;
+    public static final double kMaxGrados = 100.0;            // PENDIENTE: medir el tope de arriba y restarle ~5
 
-    public static final int kCurrentLimitAmps = 40;
+    // ==== LOS 3 NIVELES ====
+    public static final double kNivelAbajoGrados = 0.0;
+    public static final double kNivelMitadGrados = 45.0;      // PENDIENTE
+    public static final double kNivelArribaGrados = 90.0;     // PENDIENTE (menor o igual a kMaxGrados)
 
-    // Alturas fijas con PID. Solo se activan cuando kUsarAlturas = true.
-    public static final boolean kUsarAlturas = false;         // PENDIENTE
-    public static final double kP = 0.0;                      // PENDIENTE: ajustar en pruebas, empezar muy bajo
-    public static final double kMaxPidOutput = 0.5;           // potencia maxima cuando va a una altura
-    public static final double kAlturaPisoMeters = 0.0;       // PENDIENTE
-    public static final double kAlturaMediaMeters = 0.25;     // PENDIENTE
-    public static final double kAlturaAltaMeters = 0.45;      // PENDIENTE
-    public static final double kToleranciaMeters = 0.02;      // que tan cerca cuenta como "ya llego"
+    // ==== PID + gravedad (en volts) ====
+    public static final double kP = 0.05;                     // PENDIENTE: volts por grado de error, empezar bajo
+    public static final double kD = 0.0;
+    // Volts para sostener el brazo cuando esta horizontal. Subir poco a poco (0.1, 0.2...)
+    // hasta que el brazo horizontal no se caiga ni suba solo.
+    public static final double kG = 0.0;                      // PENDIENTE
+    // Angulo (medido desde abajo) en el que el brazo queda horizontal. La gravedad pesa mas ahi.
+    public static final double kGradosHorizontal = 90.0;      // PENDIENTE
+    public static final double kMaxVolts = 4.0;               // 4 de 12 V: lento y seguro para empezar
+    public static final double kToleranciaGrados = 3.0;       // que tan cerca cuenta como "ya llego"
+
+    // ==== MODO CALIBRACION ====
+    // true = la cruceta NO cambia de nivel; el stick izquierdo del control 2 mueve el brazo a mano (lento)
+    // para medir angulos. Los limites siguen activos salvo que kLimitesEnCalibracion = false.
+    public static final boolean kModoCalibracion = false;
+    public static final boolean kLimitesEnCalibracion = true;
+    public static final double kVelocidadCalibracion = 0.2;   // 20% maximo con el stick
   }
 
   // garra
