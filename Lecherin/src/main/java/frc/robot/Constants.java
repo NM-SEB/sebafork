@@ -26,7 +26,7 @@ public final class Constants {
 
     // === autonomo simple: avanzar derecho y parar ===
     public static final double kAutoSpeed = 0.3;     // 30% de potencia
-    public static final double kAutoSeconds = 1.5;   // cuanto tiempo avanza
+    public static final double kAutoSeconds = 2.0;   // cuanto tiempo avanza (segundos)
   }
 
   // ==== mecanismos ====
