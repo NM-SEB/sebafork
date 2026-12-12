@@ -19,10 +19,10 @@ public final class Constants {
   // ==== aqui se asignan los ids de la bus CAN ====
   public static class DriveConstants{
     // === id de los motores CIM ===
-    public static final int kLeftLeaderId = 1;
-    public static final int kLeftFollowerId = 2;
+    public static final int kLeftLeaderId = 22;
+    public static final int kLeftFollowerId = 4;
     public static final int kRightLeaderId = 3;
-    public static final int kRightFollowerId = 4;
+    public static final int kRightFollowerId = 8;
 
     // === autonomo simple: avanzar derecho y parar ===
     public static final double kAutoSpeed = 0.3;     // 30% de potencia
@@ -33,7 +33,7 @@ public final class Constants {
   // brazo (antes elevador): motor -> cadena -> brazo que gira
   // Angulos en GRADOS. 0 grados = brazo ABAJO del todo (donde descansa al prender el robot).
   public static class ArmConstants{
-    public static final int kArmId = 5;
+    public static final int kArmId = 11;
 
     // ==== PENDIENTE: reduccion total ====
     // Vueltas del motor por 1 vuelta completa del brazo.
