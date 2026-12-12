@@ -56,7 +56,7 @@ public class ArmSubsystem extends SubsystemBase{
         // vueltas del motor -> grados del brazo; RPM -> grados por segundo
         config.encoder
             .positionConversionFactor(ArmConstants.kGradosPorVueltaMotor)
-            .velocityConversionFactor(ArmConstants.kGradosPorVueltaMotor / 60.0);
+            .velocityConversionFactor(1.0); // en 1: el SPARK rechazaba el valor calculado (param 113). Velocidad queda en RPM del motor
 
         // LIMITES: el SPARK MAX corta la potencia si el brazo quiere pasar de aqui
         config.softLimit
