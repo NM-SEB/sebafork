@@ -63,6 +63,11 @@ public class GripperSubsystem extends SubsystemBase{
         ).withName("AbrirPinza");
     }
 
+    // manual: mueve la pinza mientras se mantenga el boton; al soltar se para
+    public Command moverCommand(double potencia){
+        return runEnd(() -> gripper.set(potencia), () -> gripper.set(0)).withName("PinzaManual");
+    }
+
     public boolean tienePieza(){
         return tienePieza;
     }

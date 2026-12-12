@@ -6,6 +6,7 @@ package frc.robot;
 
 import frc.robot.Constants.ArmConstants;
 import frc.robot.Constants.DriveConstants;
+import frc.robot.Constants.GripperConstants;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.commands.Autos;
 import frc.robot.subsystems.DriveSubsystem;
@@ -54,18 +55,14 @@ public class RobotContainer {
     );
 
     // ===== CONTROL 2: MECANISMOS =====
-    // brazo: la cruceta sube o baja UN nivel por toque (abajo -> mitad -> arriba)
-    if (ArmConstants.kModoCalibracion) {
-      // solo para calibrar: stick izquierdo del control 2 mueve el brazo lento
-      m_ArmSubsystem.setDefaultCommand(m_ArmSubsystem.manualCommand(() -> -m_operatorController.getLeftY()));
-    } else {
-      m_operatorController.povUp().onTrue(m_ArmSubsystem.subirNivelCommand());
-      m_operatorController.povDown().onTrue(m_ArmSubsystem.bajarNivelCommand());
-    }
+    // brazo MANUAL: mantener cruceta arriba = sube, abajo = baja, soltar = para
+    // (los limites del SPARK siguen activos)
+    m_operatorController.povUp().whileTrue(m_ArmSubsystem.moverCommand(ArmConstants.kVelocidadCalibracion));
+    m_operatorController.povDown().whileTrue(m_ArmSubsystem.moverCommand(-ArmConstants.kVelocidadCalibracion));
 
-    // pinza: bumper derecho cierra (agarra), bumper izquierdo abre (suelta)
-    m_operatorController.rightBumper().onTrue(m_GripperSubsystem.cerrarCommand());
-    m_operatorController.leftBumper().onTrue(m_GripperSubsystem.abrirCommand());
+    // pinza MANUAL: mantener X = cierra, mantener B = abre, soltar = para
+    m_operatorController.x().whileTrue(m_GripperSubsystem.moverCommand(GripperConstants.kCloseSpeed));
+    m_operatorController.b().whileTrue(m_GripperSubsystem.moverCommand(-GripperConstants.kOpenSpeed));
   }
 
   /**
