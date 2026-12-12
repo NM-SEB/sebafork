@@ -135,7 +135,7 @@ public class ArmSubsystem extends SubsystemBase{
         SmartDashboard.putNumber("Brazo/objetivoGrados", kNiveles[nivel]);
         SmartDashboard.putNumber("Brazo/grados", getGrados());
         SmartDashboard.putBoolean("Brazo/enNivel", enNivel());
-        SmartDashboard.putNumber("Brazo/rpmMotor", encoder.getVelocity());
+        SmartDashboard.putNumber("Brazo/gradosPorSegundo", encoder.getVelocity());
         SmartDashboard.putNumber("Brazo/salida", arm.getAppliedOutput());
         SmartDashboard.putNumber("Brazo/corriente", arm.getOutputCurrent());
         SmartDashboard.putNumber("Brazo/temperatura", arm.getMotorTemperature());
