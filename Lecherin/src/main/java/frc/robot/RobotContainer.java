@@ -5,6 +5,7 @@
 package frc.robot;
 
 import frc.robot.Constants.ArmConstants;
+import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.commands.Autos;
 import frc.robot.subsystems.DriveSubsystem;
@@ -45,8 +46,11 @@ public class RobotContainer {
 
     // ===== CONTROL 1: CHASIS =====
     // stick izquierdo arriba/abajo = avanzar, stick derecho izquierda/derecha = girar
+    // kMaxSpeed limita la velocidad maxima del manejo
     m_driveSubsystem.setDefaultCommand(
-      m_driveSubsystem.run(() -> m_driveSubsystem.arcadeDrive(-m_driverController.getLeftY(),-m_driverController.getRightX()))
+      m_driveSubsystem.run(() -> m_driveSubsystem.arcadeDrive(
+          -m_driverController.getLeftY() * DriveConstants.kMaxSpeed,
+          -m_driverController.getRightX() * DriveConstants.kMaxSpeed))
     );
 
     // ===== CONTROL 2: MECANISMOS =====

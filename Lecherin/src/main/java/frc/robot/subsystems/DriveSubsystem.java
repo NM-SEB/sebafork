@@ -27,12 +27,12 @@ public class DriveSubsystem extends SubsystemBase{
         // no sigue a nadie, solo se invierte
         // por el momento este lado se invierte (gira hacia otro lado para que asi avance y no de vueltas en su eje)
         leftLeader.configFactoryDefault();
-        leftLeader.setInverted(InvertType.InvertMotorOutput);
+        leftLeader.setInverted(InvertType.FollowMaster);
         
         // copia al lider girando igual
         leftFollower.configFactoryDefault();
         leftFollower.follow(leftLeader);
-        leftFollower.setInverted(InvertType.FollowMaster);
+        leftFollower.setInverted(InvertType.InvertMotorOutput);
 
         // ==== LADO DERECHO ====
         // leader
