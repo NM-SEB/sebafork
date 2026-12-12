@@ -26,7 +26,7 @@ public final class Constants {
     public static final double kMaxSpeed = 0.8;
 
     // === autonomo simple: avanzar derecho y parar ===
-    public static final double kAutoSpeed = -0.3;     // 30% de potencia
+    public static final double kAutoSpeed = 0.3;     // 30% de potencia
     public static final double kAutoSeconds = 2.0;   // cuanto tiempo avanza (segundos)
   }
 

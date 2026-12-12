@@ -24,22 +24,21 @@ public class DriveSubsystem extends SubsystemBase{
 
         // ===== DECLARACION Y ORIENTACION DE LOS MOTORES =====
         // ==== LADO IZQUIERDO ====
-        // no sigue a nadie, solo se invierte
-        // por el momento este lado se invierte (gira hacia otro lado para que asi avance y no de vueltas en su eje)
+        // este lado se invierte para que el robot avance derecho y no gire en su eje
         leftLeader.configFactoryDefault();
-        leftLeader.setInverted(InvertType.FollowMaster);
-        
-        // copia al lider girando igual
+        leftLeader.setInverted(false);
+
+        // copia al lider girando igual que el
         leftFollower.configFactoryDefault();
         leftFollower.follow(leftLeader);
-        leftFollower.setInverted(InvertType.InvertMotorOutput);
+        leftFollower.setInverted(InvertType.FollowMaster);
 
         // ==== LADO DERECHO ====
-        // leader
+        // leader, sin invertir
         rightLeader.configFactoryDefault();
-        rightLeader.setInverted(false);
+        rightLeader.setInverted(true);
 
-        // follower
+        // copia al lider girando igual que el
         rightFollower.configFactoryDefault();
         rightFollower.follow(rightLeader);
         rightFollower.setInverted(InvertType.FollowMaster);
