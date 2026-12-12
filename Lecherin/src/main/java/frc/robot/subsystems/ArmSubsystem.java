@@ -10,6 +10,7 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -43,6 +44,8 @@ public class ArmSubsystem extends SubsystemBase{
     };
     private static final String[] kNombres = {"Abajo", "Mitad", "Arriba"};
     private int nivel = 0;
+    // false si el SPARK rechazo la configuracion: entonces el brazo no se mueve
+    private boolean configOk = true;
 
     public ArmSubsystem(){
         boolean limites = !ArmConstants.kModoCalibracion || ArmConstants.kLimitesEnCalibracion;
@@ -65,7 +68,14 @@ public class ArmSubsystem extends SubsystemBase{
             .reverseSoftLimit(ArmConstants.kMinGrados)
             .reverseSoftLimitEnabled(limites);
 
-        arm.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        // Si el SPARK rechaza la config, el robot YA NO se cae: avisa en el Driver Station
+        // y el brazo queda apagado (sin limites no es seguro moverlo).
+        try {
+            arm.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        } catch (Throwable e) {
+            configOk = false;
+            DriverStation.reportError("BRAZO (SPARK " + ArmConstants.kArmId + "): fallo la config, brazo DESACTIVADO -> " + e, e.getStackTrace());
+        }
 
         // REGLA: prender el robot con el brazo ABAJO DEL TODO, aqui se toma como 0 grados
         encoder.setPosition(0);
@@ -100,6 +110,7 @@ public class ArmSubsystem extends SubsystemBase{
 
     // ==== control ====
     private void irAlNivel(){
+        if (!configOk) { arm.setVoltage(0); return; }
         double objetivo = MathUtil.clamp(kNiveles[nivel], ArmConstants.kMinGrados, ArmConstants.kMaxGrados);
 
         // abajo y ya llego: lo dejamos descansar en vez de empujarlo contra el tope
@@ -124,6 +135,7 @@ public class ArmSubsystem extends SubsystemBase{
     // ==== solo para calibrar: mover el brazo con el stick, lento ====
     public Command manualCommand(DoubleSupplier stick){
         return run(() -> {
+            if (!configOk) { arm.set(0); return; }
             double v = MathUtil.applyDeadband(stick.getAsDouble(), 0.1);
             arm.set(v * ArmConstants.kVelocidadCalibracion);
         }).withName("BrazoManualCalibracion");
@@ -131,6 +143,7 @@ public class ArmSubsystem extends SubsystemBase{
 
     @Override
     public void periodic(){
+        SmartDashboard.putBoolean("Brazo/configOk", configOk);
         SmartDashboard.putString("Brazo/nivel", kNombres[nivel]);
         SmartDashboard.putNumber("Brazo/objetivoGrados", kNiveles[nivel]);
         SmartDashboard.putNumber("Brazo/grados", getGrados());

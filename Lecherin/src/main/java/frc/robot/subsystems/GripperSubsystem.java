@@ -8,6 +8,7 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -30,7 +31,12 @@ public class GripperSubsystem extends SubsystemBase{
             .inverted(GripperConstants.kInvertido)
             .idleMode(IdleMode.kBrake)
             .smartCurrentLimit(GripperConstants.kCurrentLimitAmps); // bajo, para no quemar el motor al apretar
-        gripper.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        // Si el SPARK rechaza la config, el robot YA NO se cae: avisa en el Driver Station
+        try {
+            gripper.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        } catch (Throwable e) {
+            DriverStation.reportError("PINZA (SPARK " + GripperConstants.kGripperId + "): fallo la config -> " + e, e.getStackTrace());
+        }
 
         // si nadie la usa, la pinza no se mueve
         setDefaultCommand(run(() -> gripper.set(0)).withName("PinzaQuieta"));
