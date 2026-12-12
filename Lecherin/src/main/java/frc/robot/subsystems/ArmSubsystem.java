@@ -56,7 +56,7 @@ public class ArmSubsystem extends SubsystemBase{
         // vueltas del motor -> grados del brazo; RPM -> grados por segundo
         config.encoder
             .positionConversionFactor(ArmConstants.kGradosPorVueltaMotor)
-            .velocityConversionFactor(ArmConstants.kGradosPorVueltaMotor / 60.0);
+            .velocityConversionFactor(1.0); // en 1: el SPARK rechazaba el valor calculado (param 113)
 
         // LIMITES: el SPARK MAX corta la potencia si el brazo quiere pasar de aqui
         config.softLimit
@@ -73,7 +73,7 @@ public class ArmSubsystem extends SubsystemBase{
         pid.setTolerance(ArmConstants.kToleranciaGrados);
 
         // si nadie mas usa el brazo, se queda sosteniendo el nivel actual
-        setDefaultCommand(run(this::irAlNivel).withName("BrazoSostenerNivel"));
+        setDefaultCommand(run(() -> arm.set(0)).withName("BrazoQuieto"));
 
         SmartDashboard.putData("Brazo/ponerEnCero",
             runOnce(() -> encoder.setPosition(0)).ignoringDisable(true).withName("BrazoPonerEnCero"));
@@ -122,6 +122,11 @@ public class ArmSubsystem extends SubsystemBase{
     }
 
     // ==== solo para calibrar: mover el brazo con el stick, lento ====
+    // manual: mueve el brazo con potencia fija mientras se mantenga el boton; al soltar se para
+    public Command moverCommand(double potencia){
+        return runEnd(() -> arm.set(potencia), () -> arm.set(0)).withName("BrazoManual");
+    }
+
     public Command manualCommand(DoubleSupplier stick){
         return run(() -> {
             double v = MathUtil.applyDeadband(stick.getAsDouble(), 0.1);
